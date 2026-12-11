@@ -2,94 +2,99 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="A classic sliding tile puzzle game with 3x3, 4x4, and 5x5 grids." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071321" />
+  <meta name="description" content="Arcade Battleship: chain hits for combos and unlock Radar Sweeps and Air Strikes." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Slide Puzzle" />
-  <title>Sliding Tile Puzzle</title>
+  <meta name="apple-mobile-web-app-title" content="Battleship" />
+  <title>Arcade Battleship</title>
 
-  <!-- Inline SVG App Icon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f172a'/%3E%3Crect x='56' y='56' width='184' height='184' rx='28' fill='%23f8fafc'/%3E%3Crect x='272' y='56' width='184' height='184' rx='28' fill='%2338bdf8'/%3E%3Crect x='56' y='272' width='184' height='184' rx='28' fill='%23dcfce7'/%3E%3Crect x='272' y='272' width='184' height='184' rx='28' fill='%231e293b' stroke='%23334155' stroke-width='8'/%3E%3Ctext x='148' y='175' font-family='sans-serif' font-weight='800' font-size='96' fill='%230f172a' text-anchor='middle'%3E1%3C/text%3E%3Ctext x='364' y='175' font-family='sans-serif' font-weight='800' font-size='96' fill='%23061826' text-anchor='middle'%3E2%3C/text%3E%3Ctext x='148' y='391' font-family='sans-serif' font-weight='800' font-size='96' fill='%23052e16' text-anchor='middle'%3E3%3C/text%3E%3C/svg%3E" />
+  <!-- Favicon + Apple Touch Icon populated from generated PNG canvas -->
+  <link rel="icon" type="image/png" id="faviconPng" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" />
 
   <!-- Manifest placeholder populated dynamically to bind exact start_url/scope -->
   <link rel="manifest" id="pwaManifest" />
 
   <style>
     :root {
-      --bg-1: #0f172a;
-      --bg-2: #1e293b;
-      --panel: rgba(30, 41, 59, 0.88);
-      --border: rgba(148, 163, 184, 0.22);
-      --tile-bg: #f8fafc;
-      --tile-text: #0f172a;
-      --tile-correct: #dcfce7;
-      --tile-correct-border: #22c55e;
-      --tile-hint: #fef08a;
-      --tile-hint-border: #eab308;
-      --empty-bg: rgba(15, 23, 42, 0.65);
+      --bg-deep: #071321;
+      --bg-panel: #0d2036;
+      --bg-panel-2: #122c49;
+      --grid-line: rgba(56, 189, 248, 0.22);
+      --water-cell: #0b243d;
+      --water-hover: #133c63;
       --accent: #38bdf8;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --grid-size: 4;
-      --board-px: min(88vw, 420px);
-      --gap-px: 10px;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --gold: #fbbf24;
+      --hit: #ef4444;
+      --sunk: #991b1b;
+      --miss: #64748b;
+      --ship-hull: #2dd4bf;
+      --ship-border: #99f6e4;
+      --text: #f0f9ff;
+      --text-muted: #94a3b8;
+      --cell-size: clamp(28px, 4.2vw, 44px);
     }
 
     * {
       box-sizing: border-box;
       user-select: none;
-      -webkit-user-select: none;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1) 70%);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(14, 116, 144, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 90%, rgba(29, 78, 216, 0.22), transparent 50%),
+        var(--bg-deep);
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 18px 14px 36px;
+      padding: 14px clamp(10px, 2vw, 24px) 36px;
       overscroll-behavior: none;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 468px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
     }
 
     header {
       width: 100%;
+      max-width: 980px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      gap: 12px;
+      background: rgba(13, 32, 54, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
       padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
-    .title-wrap {
+    .title-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    h1 {
+    .title-group h1 {
       margin: 0;
-      font-size: 1.2rem;
-      letter-spacing: 0.3px;
+      font-size: 1.25rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
     .install-btn {
@@ -108,188 +113,367 @@
       display: inline-block;
     }
 
-    .size-switch {
+    .hud {
       display: flex;
-      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
     }
 
-    .size-btn {
-      padding: 5px 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
+    .stat-box {
+      background: var(--bg-panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 6px 11px;
       font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
+      color: var(--text-muted);
     }
 
-    .size-btn.active {
-      background: var(--accent);
-      color: #061826;
-      border-color: transparent;
-    }
-
-    .stats-bar {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .stat {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      text-align: center;
-    }
-
-    .stat span {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .stat strong {
-      font-size: 1rem;
+    .stat-box strong {
+      color: var(--text);
+      font-size: 0.95rem;
       font-variant-numeric: tabular-nums;
     }
 
-    .board-frame {
-      width: var(--board-px);
-      height: var(--board-px);
-      background: var(--empty-bg);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: var(--gap-px);
-      position: relative;
-      touch-action: none;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-    }
-
-    .board-grid {
-      width: 100%;
-      height: 100%;
-      position: relative;
-    }
-
-    .tile {
-      position: absolute;
-      width: calc((100% - (var(--grid-size) - 1) * var(--gap-px)) / var(--grid-size));
-      height: calc((100% - (var(--grid-size) - 1) * var(--gap-px)) / var(--grid-size));
-      border-radius: 11px;
-      background: var(--tile-bg);
-      color: var(--tile-text);
-      border: 2px solid rgba(15, 23, 42, 0.12);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: calc(var(--board-px) / var(--grid-size) * 0.36);
-      cursor: pointer;
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .tile:hover {
-      filter: brightness(0.97);
-    }
-
-    .tile.correct-spot {
-      background: var(--tile-correct);
-      border-color: var(--tile-correct-border);
-      color: #052e16;
-    }
-
-    .tile.hinted {
-      background: var(--tile-hint);
-      border-color: var(--tile-hint-border);
-      color: #422006;
-      box-shadow: 0 0 16px rgba(234, 179, 8, 0.65);
+    .stat-box.combo strong {
+      color: var(--gold);
     }
 
     .controls {
-      width: 100%;
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      justify-content: space-between;
     }
 
-    button.action-btn {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel);
+    button {
+      appearance: none;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.14);
       color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.14s ease, transform 0.1s ease;
+      transition: all 0.14s ease;
     }
 
-    button.action-btn:hover:not(:disabled) {
-      background: rgba(51, 65, 85, 0.95);
+    button:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.28);
+      transform: translateY(-1px);
     }
 
-    button.action-btn:disabled {
-      opacity: 0.4;
+    button:disabled {
+      opacity: 0.38;
       cursor: not-allowed;
+      transform: none;
     }
 
-    button.action-btn.primary {
+    button.primary {
       background: var(--accent);
-      color: #061826;
+      color: #041322;
       border-color: transparent;
     }
 
-    button.action-btn.primary:hover:not(:disabled) {
+    button.primary:hover:not(:disabled) {
       background: #7dd3fc;
     }
 
-    .help {
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-align: center;
-      margin: 0;
+    button.active-tool {
+      background: var(--gold);
+      color: #1c1302;
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
     }
 
-    .win-overlay {
+    .status-banner {
+      width: 100%;
+      max-width: 980px;
+      background: rgba(13, 32, 54, 0.75);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .weapons-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .arena {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .board-card {
+      background: rgba(13, 32, 54, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    .board-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .board-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.4px;
+    }
+
+    .fleet-pips {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .pip {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(45, 212, 191, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      color: var(--ship-hull);
+      font-weight: 700;
+    }
+
+    .pip.sunk {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      text-decoration: line-through;
+    }
+
+    .grid-wrap {
+      display: grid;
+      grid-template-columns: 20px repeat(10, var(--cell-size));
+      grid-template-rows: 20px repeat(10, var(--cell-size));
+      gap: 3px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .coord-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .cell {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      border-radius: 6px;
+      background: var(--water-cell);
+      border: 1px solid var(--grid-line);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.1s ease, box-shadow 0.12s ease;
+    }
+
+    .enemy-grid .cell:hover:not(.hit):not(.miss):not(.sunk) {
+      background: var(--water-hover);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 8px var(--accent-glow);
+    }
+
+    .cell.preview-valid {
+      background: rgba(45, 212, 191, 0.34);
+      border-color: var(--ship-hull);
+    }
+
+    .cell.preview-invalid {
+      background: rgba(239, 68, 68, 0.34);
+      border-color: var(--hit);
+    }
+
+    .cell.preview-radar {
+      background: rgba(251, 191, 36, 0.25);
+      border-color: var(--gold);
+    }
+
+    .cell.preview-airstrike {
+      background: rgba(249, 115, 22, 0.32);
+      border-color: #fb923c;
+    }
+
+    .cell.has-ship {
+      background: rgba(45, 212, 191, 0.25);
+      border-color: var(--ship-border);
+    }
+
+    .cell.scanned::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 4px;
+      border: 1.5px solid var(--gold);
+      pointer-events: none;
+    }
+
+    .cell.scanned-ship {
+      background: rgba(251, 191, 36, 0.26);
+    }
+
+    .cell.miss {
+      background: #142638;
+      cursor: default;
+    }
+
+    .cell.miss::before {
+      content: "•";
+      color: var(--miss);
+      font-size: calc(var(--cell-size) * 0.65);
+      line-height: 1;
+    }
+
+    .cell.hit {
+      background: rgba(239, 68, 68, 0.32);
+      border-color: #f87171;
+      cursor: default;
+    }
+
+    .cell.hit::before {
+      content: "✕";
+      color: #fca5a5;
+      font-weight: 900;
+      font-size: calc(var(--cell-size) * 0.52);
+    }
+
+    .cell.sunk {
+      background: rgba(153, 27, 27, 0.65);
+      border-color: #ef4444;
+      cursor: default;
+    }
+
+    .cell.sunk::before {
+      content: "💥";
+      font-size: calc(var(--cell-size) * 0.48);
+    }
+
+    .deploy-panel {
+      margin-top: 12px;
+      width: 100%;
+      background: var(--bg-panel-2);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ship-select-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ship-pill {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+    }
+
+    .ship-pill.selected {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .ship-pill.placed {
+      border-color: rgba(45, 212, 191, 0.55);
+      color: var(--ship-hull);
+    }
+
+    .log-box {
+      width: 100%;
+      max-width: 980px;
+      margin-top: 16px;
+      background: rgba(13, 32, 54, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      margin: 2px 0;
+    }
+
+    .log-entry:first-child {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      z-index: 50;
+      background: rgba(2, 8, 16, 0.76);
+      z-index: 100;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
 
-    .win-overlay.open {
+    .modal-backdrop.open {
       display: flex;
     }
 
-    .win-box {
-      background: var(--bg-2);
+    .modal-card {
+      background: var(--bg-panel);
       border: 2px solid var(--accent);
-      border-radius: 16px;
-      padding: 26px 28px;
-      max-width: 360px;
+      border-radius: 14px;
+      padding: 26px 30px;
+      max-width: 390px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
-    .win-box h2 {
+    .modal-card h2 {
       margin: 0 0 8px;
-      color: #4ade80;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
+      color: var(--gold);
     }
 
-    .win-box p {
+    .modal-card p {
       margin: 0 0 18px;
       color: var(--text);
       line-height: 1.45;
@@ -297,76 +481,159 @@
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="title-wrap">
-        <h1>Sliding Tile Puzzle</h1>
+  <header>
+    <div class="title-group">
+      <div class="title-row">
+        <h1>⚓ Arcade Battleship</h1>
         <button class="install-btn" id="installBtn" title="Install App">Install</button>
       </div>
-      <div class="size-switch" role="group" aria-label="Grid size">
-        <button class="size-btn" data-size="3">3×3</button>
-        <button class="size-btn active" data-size="4">4×4</button>
-        <button class="size-btn" data-size="5">5×5</button>
+      <p>Chain hits for combos &amp; unlock Radar Sweeps and Air Strikes</p>
+    </div>
+
+    <div class="hud">
+      <div class="stat-box">Score: <strong id="scoreVal">0</strong></div>
+      <div class="stat-box combo">Streak: <strong id="streakVal">0x</strong></div>
+      <div class="stat-box">Accuracy: <strong id="accVal">0%</strong></div>
+      <div class="controls">
+        <button id="soundBtn">🔊 SFX: On</button>
+        <button id="newGameBtn" class="primary">New Game</button>
       </div>
-    </header>
-
-    <div class="stats-bar">
-      <div class="stat"><span>Moves</span><strong id="movesEl">0</strong></div>
-      <div class="stat"><span>Time</span><strong id="timeEl">00:00</strong></div>
-      <div class="stat"><span>Best</span><strong id="bestEl">—</strong></div>
     </div>
+  </header>
 
-    <div class="board-frame" id="boardFrame">
-      <div class="board-grid" id="boardGrid"></div>
-    </div>
-
-    <div class="controls">
-      <button class="action-btn" id="undoBtn" disabled>Undo</button>
-      <button class="action-btn" id="hintBtn">Hint</button>
-      <button class="action-btn primary" id="shuffleBtn">New Shuffle</button>
-    </div>
-
-    <p class="help">Click/tap an adjacent tile, swipe on touch, or use Arrow keys / WASD.</p>
-  </div>
-
-  <div class="win-overlay" id="winOverlay">
-    <div class="win-box">
-      <h2>Puzzle Solved!</h2>
-      <p id="winDetails"></p>
-      <button class="action-btn primary" id="playAgainBtn" style="width:100%;">Play Again</button>
+  <div class="status-banner" id="statusBanner">
+    <span id="statusText">Deploy your fleet on the left grid, then click Start Battle.</span>
+    <div class="weapons-bar">
+      <button id="radarBtn" disabled>📡 Radar Sweep (0)</button>
+      <button id="airstrikeBtn" disabled>✈️ Air Strike (0)</button>
+      <button id="axisBtn" style="display:none;">Axis: Row</button>
     </div>
   </div>
 
-  <!-- PWA Bootstrap: Inline Manifest + Inline Service Worker + Install Prompt -->
+  <main class="arena">
+    <!-- Player Board -->
+    <section class="board-card">
+      <div class="board-header">
+        <h2>Your Fleet</h2>
+        <div class="fleet-pips" id="playerFleetPips"></div>
+      </div>
+      <div class="grid-wrap" id="playerGrid"></div>
+
+      <div class="deploy-panel" id="deployPanel">
+        <div class="ship-select-list" id="shipSelectList"></div>
+        <div class="controls">
+          <button id="rotateBtn">↻ Rotate (H)</button>
+          <button id="randomFleetBtn">🎲 Randomize</button>
+          <button id="startBattleBtn" class="primary">Start Battle</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enemy Board -->
+    <section class="board-card">
+      <div class="board-header">
+        <h2>Enemy Waters</h2>
+        <div class="fleet-pips" id="enemyFleetPips"></div>
+      </div>
+      <div class="grid-wrap enemy-grid" id="enemyGrid"></div>
+    </section>
+  </main>
+
+  <div class="log-box" id="logBox"></div>
+
+  <div class="modal-backdrop" id="endModal">
+    <div class="modal-card">
+      <h2 id="endTitle">Victory!</h2>
+      <p id="endSummary"></p>
+      <button id="playAgainBtn" class="primary">Play Again</button>
+    </div>
+  </div>
+
+  <!-- PWA Bootstrap: Canvas PNG Icons + Inline Manifest + Inline Service Worker + Install Prompt -->
   <script>
-    (function setupPWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <rect width="512" height="512" rx="108" fill="#0f172a"/>
-        <rect x="56" y="56" width="184" height="184" rx="28" fill="#f8fafc"/>
-        <rect x="272" y="56" width="184" height="184" rx="28" fill="#38bdf8"/>
-        <rect x="56" y="272" width="184" height="184" rx="28" fill="#dcfce7"/>
-        <rect x="272" y="272" width="184" height="184" rx="28" fill="#1e293b" stroke="#334155" stroke-width="8"/>
-        <text x="148" y="175" font-family="sans-serif" font-weight="800" font-size="96" fill="#0f172a" text-anchor="middle">1</text>
-        <text x="364" y="175" font-family="sans-serif" font-weight="800" font-size="96" fill="#061826" text-anchor="middle">2</text>
-        <text x="148" y="391" font-family="sans-serif" font-weight="800" font-size="96" fill="#052e16" text-anchor="middle">3</text>
-      </svg>`;
-      const iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+    function generatePngIcon(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
 
-      // 1. Inject inline Web App Manifest
+      // Scale drawing relative to a 512x512 coordinate space
+      const s = size / 512;
+      ctx.save();
+      ctx.scale(s, s);
+
+      // Rounded dark navy background
+      const radius = 108;
+      ctx.fillStyle = "#071321";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, 512, 512, radius);
+      ctx.fill();
+
+      // Radar rings
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.3)";
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.arc(256, 256, 164, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(256, 256, 96, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Ship bridge/superstructure
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.roundRect(204, 236, 104, 56, 10);
+      ctx.fill();
+
+      // Ship hull
+      ctx.fillStyle = "#2dd4bf";
+      ctx.beginPath();
+      ctx.moveTo(120, 310);
+      ctx.lineTo(392, 310);
+      ctx.lineTo(356, 378);
+      ctx.lineTo(156, 378);
+      ctx.closePath();
+      ctx.fill();
+
+      // Target beacon
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(356, 156, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      return canvas.toDataURL("image/png");
+    }
+
+    (function setupPWA() {
+      const icon192 = generatePngIcon(192);
+      const icon512 = generatePngIcon(512);
+
+      // Update favicon and Apple touch icon with PNG data URLs
+      const favicon = document.getElementById("faviconPng");
+      if (favicon) favicon.href = icon192;
+
+      const appleIcon = document.getElementById("appleTouchIcon");
+      if (appleIcon) appleIcon.href = icon192;
+
+      // 1. Inject inline Web App Manifest with 192x192 and 512x512 PNG icons
       const baseUrl = window.location.href.split("#")[0];
       const manifest = {
-        name: "Sliding Tile Puzzle",
-        short_name: "Slide Puzzle",
-        description: "A classic sliding tile puzzle game with 3x3, 4x4, and 5x5 grids.",
+        name: "Arcade Battleship",
+        short_name: "Battleship",
+        description: "Arcade Battleship: chain hits for combos and unlock Radar Sweeps and Air Strikes.",
         start_url: baseUrl,
         scope: baseUrl.substring(0, baseUrl.lastIndexOf("/") + 1),
         display: "standalone",
         orientation: "portrait",
-        background_color: "#0f172a",
-        theme_color: "#0f172a",
+        background_color: "#071321",
+        theme_color: "#071321",
         icons: [
-          { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: icon512, sizes: "512x512", type: "image/png", purpose: "any" }
         ]
       };
 
@@ -376,7 +643,7 @@
       // 2. Register inline Service Worker for offline caching (requires HTTPS or localhost)
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         const swCode = `
-          const CACHE_NAME = "sliding-puzzle-v1";
+          const CACHE_NAME = "arcade-battleship-v1";
           const APP_URL = ${JSON.stringify(baseUrl)};
 
           self.addEventListener("install", (event) => {
@@ -446,331 +713,715 @@
 
   <!-- Game Logic -->
   <script>
-    const boardGrid = document.getElementById("boardGrid");
-    const boardFrame = document.getElementById("boardFrame");
-    const movesEl = document.getElementById("movesEl");
-    const timeEl = document.getElementById("timeEl");
-    const bestEl = document.getElementById("bestEl");
-    const undoBtn = document.getElementById("undoBtn");
-    const hintBtn = document.getElementById("hintBtn");
-    const shuffleBtn = document.getElementById("shuffleBtn");
-    const winOverlay = document.getElementById("winOverlay");
-    const winDetails = document.getElementById("winDetails");
-    const playAgainBtn = document.getElementById("playAgainBtn");
+    const GRID_SIZE = 10;
+    const COLS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
+    const SHIP_SPECS = [
+      { id: "carrier", name: "Carrier", size: 5, code: "CV5" },
+      { id: "battleship", name: "Battleship", size: 4, code: "BB4" },
+      { id: "cruiser", name: "Cruiser", size: 3, code: "CA3" },
+      { id: "submarine", name: "Submarine", size: 3, code: "SS3" },
+      { id: "destroyer", name: "Destroyer", size: 2, code: "DD2" }
+    ];
 
-    let size = 4;
-    let board = [];
-    let history = [];
-    let moves = 0;
-    let seconds = 0;
-    let timerId = null;
-    let solved = false;
-    let hintedTile = null;
-    let lastHintedTile = null;
-    let touchStart = null;
+    const sfx = (() => {
+      let ctx = null;
+      let enabled = true;
 
-    function solvedBoard(n) {
-      const total = n * n;
-      const arr = [];
-      for (let i = 1; i < total; i++) arr.push(i);
-      arr.push(0);
-      return arr;
-    }
-
-    function isSolved(arr) {
-      const total = arr.length;
-      for (let i = 0; i < total - 1; i++) {
-        if (arr[i] !== i + 1) return false;
-      }
-      return arr[total - 1] === 0;
-    }
-
-    function getNeighbors(emptyIdx, n) {
-      const r = Math.floor(emptyIdx / n);
-      const c = emptyIdx % n;
-      const list = [];
-      if (r > 0) list.push((r - 1) * n + c);
-      if (r < n - 1) list.push((r + 1) * n + c);
-      if (c > 0) list.push(r * n + (c - 1));
-      if (c < n - 1) list.push(r * n + (c + 1));
-      return list;
-    }
-
-    function shuffleBoard(n) {
-      const arr = solvedBoard(n);
-      let emptyIdx = arr.length - 1;
-      let prevEmpty = -1;
-      const steps = n === 3 ? 90 : n === 4 ? 220 : 380;
-
-      for (let i = 0; i < steps; i++) {
-        const neighbors = getNeighbors(emptyIdx, n).filter((idx) => idx !== prevEmpty);
-        const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
-        arr[emptyIdx] = arr[pick];
-        arr[pick] = 0;
-        prevEmpty = emptyIdx;
-        emptyIdx = pick;
-      }
-
-      if (isSolved(arr)) return shuffleBoard(n);
-      return arr;
-    }
-
-    function bestKey(n) {
-      return `sliding_tile_best_${n}x${n}`;
-    }
-
-    function loadBest(n) {
-      try {
-        const raw = localStorage.getItem(bestKey(n));
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function saveBestIfBetter(n, currentMoves, currentSeconds) {
-      const prev = loadBest(n);
-      if (
-        !prev ||
-        currentMoves < prev.moves ||
-        (currentMoves === prev.moves && currentSeconds < prev.seconds)
-      ) {
-        try {
-          localStorage.setItem(bestKey(n), JSON.stringify({ moves: currentMoves, seconds: currentSeconds }));
-        } catch {}
-        return true;
-      }
-      return false;
-    }
-
-    function formatTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    function startTimer() {
-      if (timerId) return;
-      timerId = setInterval(() => {
-        if (!solved) {
-          seconds += 1;
-          timeEl.textContent = formatTime(seconds);
+      function ensureCtx() {
+        if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
         }
-      }, 1000);
-    }
-
-    function resetTimer() {
-      clearInterval(timerId);
-      timerId = null;
-      seconds = 0;
-      timeEl.textContent = "00:00";
-    }
-
-    function updateStatsUI() {
-      movesEl.textContent = moves;
-      undoBtn.disabled = history.length === 0 || solved;
-      const best = loadBest(size);
-      bestEl.textContent = best ? `${best.moves}m · ${formatTime(best.seconds)}` : "—";
-    }
-
-    function manhattanDistance(arr, n) {
-      let dist = 0;
-      for (let idx = 0; idx < arr.length; idx++) {
-        const val = arr[idx];
-        if (val === 0) continue;
-        const targetIdx = val - 1;
-        const r1 = Math.floor(idx / n), c1 = idx % n;
-        const r2 = Math.floor(targetIdx / n), c2 = targetIdx % n;
-        dist += Math.abs(r1 - r2) + Math.abs(c1 - c2);
-      }
-      return dist;
-    }
-
-    function computeHintTile() {
-      if (solved) return null;
-      const emptyIdx = board.indexOf(0);
-      const neighbors = getNeighbors(emptyIdx, size);
-      let bestTile = null;
-      let bestScore = Infinity;
-
-      for (const nIdx of neighbors) {
-        const candidate = board.slice();
-        candidate[emptyIdx] = candidate[nIdx];
-        candidate[nIdx] = 0;
-        const tileNum = board[nIdx];
-        let score = manhattanDistance(candidate, size);
-        if (tileNum === lastHintedTile) score += 1.5;
-        if (score < bestScore) {
-          bestScore = score;
-          bestTile = tileNum;
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
         }
+        return ctx;
       }
-      lastHintedTile = bestTile;
-      return bestTile;
+
+      function tone(freq, type, duration, startDelay = 0, gainPeak = 0.14, endFreq = null) {
+        if (!enabled) return;
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime + startDelay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          return enabled;
+        },
+        hit() {
+          tone(180, "sawtooth", 0.18, 0, 0.16, 55);
+          tone(440, "square", 0.08, 0.02, 0.08, 220);
+        },
+        sunk() {
+          tone(140, "sawtooth", 0.35, 0, 0.2, 36);
+          tone(293, "triangle", 0.14, 0.08, 0.12, 587);
+        },
+        miss() {
+          tone(520, "sine", 0.12, 0, 0.08, 240);
+        },
+        powerup() {
+          tone(440, "triangle", 0.1, 0, 0.12);
+          tone(587, "triangle", 0.1, 0.09, 0.12);
+          tone(784, "triangle", 0.16, 0.18, 0.14);
+        },
+        win() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            tone(f, "triangle", 0.18, i * 0.11, 0.15);
+          });
+        },
+        lose() {
+          [392, 349.23, 311.13, 261.63].forEach((f, i) => {
+            tone(f, "sawtooth", 0.22, i * 0.14, 0.12);
+          });
+        }
+      };
+    })();
+
+    let game = null;
+
+    function createEmptyGrid() {
+      return Array.from({ length: GRID_SIZE }, () =>
+        Array.from({ length: GRID_SIZE }, () => ({
+          shipId: null,
+          shot: false,
+          scanned: false
+        }))
+      );
     }
 
-    function slideTileAtIndex(tileIdx, recordHist = true) {
-      if (solved) return false;
-      const emptyIdx = board.indexOf(0);
-      const neighbors = getNeighbors(emptyIdx, size);
-      if (!neighbors.includes(tileIdx)) return false;
+    function createFleet() {
+      return SHIP_SPECS.map((s) => ({
+        ...s,
+        cells: [],
+        placed: false,
+        sunk: false
+      }));
+    }
 
-      if (recordHist) {
-        history.push(board.slice());
-        moves += 1;
-        startTimer();
-      }
-
-      board[emptyIdx] = board[tileIdx];
-      board[tileIdx] = 0;
-      hintedTile = null;
-
-      if (isSolved(board)) {
-        solved = true;
-        clearInterval(timerId);
-        timerId = null;
-        const isNewBest = saveBestIfBetter(size, moves, seconds);
-        renderBoard();
-        updateStatsUI();
-        winDetails.textContent = `Solved the ${size}×${size} puzzle in ${moves} moves and ${formatTime(seconds)}${isNewBest ? " — New Best!" : "."}`;
-        winOverlay.classList.add("open");
-      } else {
-        renderBoard();
-        updateStatsUI();
+    function canPlaceShip(grid, size, row, col, horizontal) {
+      for (let i = 0; i < size; i++) {
+        const r = horizontal ? row : row + i;
+        const c = horizontal ? col + i : col;
+        if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) return false;
+        if (grid[r][c].shipId !== null) return false;
       }
       return true;
     }
 
-    function renderBoard() {
-      document.documentElement.style.setProperty("--grid-size", size);
-      const gapPx = 10;
-      const boardWidth = boardGrid.clientWidth || (Math.min(window.innerWidth * 0.88, 420) - gapPx * 2);
-      const cellSize = (boardWidth - (size - 1) * gapPx) / size;
+    function placeShipOnGrid(grid, ship, row, col, horizontal) {
+      ship.cells = [];
+      for (let i = 0; i < ship.size; i++) {
+        const r = horizontal ? row : row + i;
+        const c = horizontal ? col + i : col;
+        grid[r][c].shipId = ship.id;
+        ship.cells.push({ r, c });
+      }
+      ship.placed = true;
+    }
 
-      const total = size * size;
-      for (let val = 1; val < total; val++) {
-        const idx = board.indexOf(val);
-        const r = Math.floor(idx / size);
-        const c = idx % size;
-        const x = c * (cellSize + gapPx);
-        const y = r * (cellSize + gapPx);
-
-        let tileEl = boardGrid.querySelector(`.tile[data-val="${val}"]`);
-        if (!tileEl) {
-          tileEl = document.createElement("div");
-          tileEl.className = "tile";
-          tileEl.dataset.val = val;
-          tileEl.textContent = val;
-          tileEl.addEventListener("click", () => {
-            const currentIdx = board.indexOf(val);
-            slideTileAtIndex(currentIdx, true);
-          });
-          boardGrid.appendChild(tileEl);
+    function removeShipFromGrid(grid, ship) {
+      for (const { r, c } of ship.cells) {
+        if (grid[r][c].shipId === ship.id) {
+          grid[r][c].shipId = null;
         }
+      }
+      ship.cells = [];
+      ship.placed = false;
+    }
 
-        tileEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-        tileEl.classList.toggle("correct-spot", idx === val - 1);
-        tileEl.classList.toggle("hinted", hintedTile === val);
+    function randomizeFleet(grid, fleet) {
+      for (const ship of fleet) {
+        removeShipFromGrid(grid, ship);
+      }
+      for (const ship of fleet) {
+        let placed = false;
+        let safety = 0;
+        while (!placed && safety < 500) {
+          safety++;
+          const horizontal = Math.random() < 0.5;
+          const maxR = horizontal ? GRID_SIZE - 1 : GRID_SIZE - ship.size;
+          const maxC = horizontal ? GRID_SIZE - ship.size : GRID_SIZE - 1;
+          const r = Math.floor(Math.random() * (maxR + 1));
+          const c = Math.floor(Math.random() * (maxC + 1));
+          if (canPlaceShip(grid, ship.size, r, c, horizontal)) {
+            placeShipOnGrid(grid, ship, r, c, horizontal);
+            placed = true;
+          }
+        }
       }
     }
 
-    function newGame(newSize = size) {
-      size = newSize;
-      document.querySelectorAll(".size-btn").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.size) === size);
-      });
+    function initGame() {
+      const playerGrid = createEmptyGrid();
+      const enemyGrid = createEmptyGrid();
+      const playerFleet = createFleet();
+      const enemyFleet = createFleet();
+      randomizeFleet(enemyGrid, enemyFleet);
 
-      boardGrid.innerHTML = "";
-      board = shuffleBoard(size);
-      history = [];
-      moves = 0;
-      solved = false;
-      hintedTile = null;
-      lastHintedTile = null;
-      winOverlay.classList.remove("open");
-      resetTimer();
-      updateStatsUI();
-      requestAnimationFrame(renderBoard);
+      game = {
+        phase: "deploy",
+        deployShipId: playerFleet[0].id,
+        deployHorizontal: true,
+        activeWeapon: null,
+        airstrikeAxis: "row",
+        playerGrid,
+        enemyGrid,
+        playerFleet,
+        enemyFleet,
+        score: 0,
+        streak: 0,
+        shotsFired: 0,
+        shotsHit: 0,
+        radars: 1,
+        airstrikes: 0,
+        aiTargets: [],
+        aiLastHits: [],
+        logs: []
+      };
+
+      document.getElementById("endModal").classList.remove("open");
+      addLog("Deployment phase: place your ships or click Randomize, then Start Battle.");
+      renderAll();
     }
 
-    document.querySelectorAll(".size-btn").forEach((btn) => {
-      btn.addEventListener("click", () => newGame(Number(btn.dataset.size)));
-    });
+    function addLog(msg) {
+      game.logs.unshift(msg);
+      if (game.logs.length > 30) game.logs.pop();
+      const box = document.getElementById("logBox");
+      box.innerHTML = game.logs.map((l) => `<div class="log-entry">${l}</div>`).join("");
+    }
 
-    shuffleBtn.addEventListener("click", () => newGame(size));
-    playAgainBtn.addEventListener("click", () => newGame(size));
+    function coordName(r, c) {
+      return `${COLS[c]}${r + 1}`;
+    }
 
-    undoBtn.addEventListener("click", () => {
-      if (history.length === 0 || solved) return;
-      board = history.pop();
-      moves = Math.max(0, moves - 1);
-      hintedTile = null;
-      renderBoard();
-      updateStatsUI();
-    });
+    function checkShipSunk(grid, fleet, shipId) {
+      const ship = fleet.find((s) => s.id === shipId);
+      if (!ship || ship.sunk) return null;
+      const allHit = ship.cells.every(({ r, c }) => grid[r][c].shot === "hit");
+      if (allHit) {
+        ship.sunk = true;
+        return ship;
+      }
+      return null;
+    }
 
-    hintBtn.addEventListener("click", () => {
-      if (solved) return;
-      hintedTile = computeHintTile();
-      renderBoard();
-    });
+    function allShipsSunk(fleet) {
+      return fleet.every((s) => s.sunk);
+    }
 
-    window.addEventListener("keydown", (e) => {
-      if (solved) return;
-      const emptyIdx = board.indexOf(0);
-      const r = Math.floor(emptyIdx / size);
-      const c = emptyIdx % size;
-      let targetIdx = -1;
+    function awardPowerupsOnStreak() {
+      if (game.streak > 0 && game.streak % 3 === 0) {
+        game.radars += 1;
+        sfx.powerup();
+        addLog("⚡ 3-Hit Streak! Earned +1 Radar Sweep.");
+      }
+      if (game.streak > 0 && game.streak % 5 === 0) {
+        game.airstrikes += 1;
+        sfx.powerup();
+        addLog("🔥 5-Hit Streak! Earned +1 Air Strike.");
+      }
+    }
 
-      if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") {
-        if (r < size - 1) targetIdx = (r + 1) * size + c;
-      } else if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") {
-        if (r > 0) targetIdx = (r - 1) * size + c;
-      } else if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
-        if (c < size - 1) targetIdx = r * size + (c + 1);
-      } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
-        if (c > 0) targetIdx = r * size + (c - 1);
-      } else if (e.key.toLowerCase() === "z") {
-        undoBtn.click();
+    function fireAtEnemyCell(r, c, fromAirstrike = false) {
+      const cell = game.enemyGrid[r][c];
+      if (cell.shot) return { outcome: "already" };
+
+      cell.shot = cell.shipId ? "hit" : "miss";
+      if (!fromAirstrike) {
+        game.shotsFired += 1;
+      }
+
+      if (cell.shipId) {
+        game.shotsHit += 1;
+        game.streak += 1;
+        const pts = 100 + Math.min(game.streak - 1, 5) * 25;
+        game.score += pts;
+        awardPowerupsOnStreak();
+
+        const sunkShip = checkShipSunk(game.enemyGrid, game.enemyFleet, cell.shipId);
+        if (sunkShip) {
+          game.score += 250;
+          game.airstrikes += 1;
+          sfx.sunk();
+          addLog(`💥 Sunk enemy ${sunkShip.name} (${sunkShip.size}) at ${coordName(r, c)}! +250 pts & +1 Air Strike.`);
+          return { outcome: "sunk", ship: sunkShip };
+        } else {
+          sfx.hit();
+          addLog(`🎯 Hit at ${coordName(r, c)}! +${pts} pts (Streak ${game.streak}x).`);
+          return { outcome: "hit" };
+        }
+      } else {
+        if (!fromAirstrike) {
+          game.streak = 0;
+        }
+        sfx.miss();
+        addLog(`💧 Miss at ${coordName(r, c)}.`);
+        return { outcome: "miss" };
+      }
+    }
+
+    function useRadarAt(centerR, centerC) {
+      if (game.radars <= 0) return;
+      game.radars -= 1;
+      game.activeWeapon = null;
+      sfx.powerup();
+
+      let detected = 0;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const r = centerR + dr;
+          const c = centerC + dc;
+          if (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
+            game.enemyGrid[r][c].scanned = true;
+            if (game.enemyGrid[r][c].shipId && !game.enemyGrid[r][c].shot) {
+              detected++;
+            }
+          }
+        }
+      }
+      addLog(`📡 Radar Sweep around ${coordName(centerR, centerC)}: ${detected} hidden ship cell(s) detected.`);
+      renderAll();
+    }
+
+    function useAirStrikeAt(r, c) {
+      if (game.airstrikes <= 0) return;
+      game.airstrikes -= 1;
+      const axis = game.airstrikeAxis;
+      game.activeWeapon = null;
+
+      let hitsInStrike = 0;
+      if (axis === "row") {
+        for (let col = 0; col < GRID_SIZE; col++) {
+          const res = fireAtEnemyCell(r, col, true);
+          if (res.outcome === "hit" || res.outcome === "sunk") hitsInStrike++;
+        }
+        addLog(`✈️ Air Strike across Row ${r + 1}: scored ${hitsInStrike} hit(s)!`);
+      } else {
+        for (let row = 0; row < GRID_SIZE; row++) {
+          const res = fireAtEnemyCell(row, c, true);
+          if (res.outcome === "hit" || res.outcome === "sunk") hitsInStrike++;
+        }
+        addLog(`✈️ Air Strike down Column ${COLS[c]}: scored ${hitsInStrike} hit(s)!`);
+      }
+
+      if (allShipsSunk(game.enemyFleet)) {
+        endGame(true);
         return;
       }
 
-      if (targetIdx !== -1) {
-        e.preventDefault();
-        slideTileAtIndex(targetIdx, true);
+      game.phase = "aiTurn";
+      renderAll();
+      setTimeout(runAiTurn, 520);
+    }
+
+    function handleEnemyCellClick(r, c) {
+      if (game.phase !== "playerTurn") return;
+
+      if (game.activeWeapon === "radar") {
+        useRadarAt(r, c);
+        return;
       }
-    });
 
-    boardFrame.addEventListener("pointerdown", (e) => {
-      touchStart = { x: e.clientX, y: e.clientY };
-    });
+      if (game.activeWeapon === "airstrike") {
+        useAirStrikeAt(r, c);
+        return;
+      }
 
-    boardFrame.addEventListener("pointerup", (e) => {
-      if (!touchStart || solved) return;
-      const dx = e.clientX - touchStart.x;
-      const dy = e.clientY - touchStart.y;
-      touchStart = null;
+      const res = fireAtEnemyCell(r, c, false);
+      if (res.outcome === "already") return;
 
-      if (Math.hypot(dx, dy) < 24) return;
-      const emptyIdx = board.indexOf(0);
-      const r = Math.floor(emptyIdx / size);
-      const c = emptyIdx % size;
-      let targetIdx = -1;
+      if (allShipsSunk(game.enemyFleet)) {
+        endGame(true);
+        return;
+      }
 
-      if (Math.abs(dx) > Math.abs(dy)) {
-        if (dx > 0 && c > 0) targetIdx = r * size + (c - 1);
-        if (dx < 0 && c < size - 1) targetIdx = r * size + (c + 1);
+      game.phase = "aiTurn";
+      renderAll();
+      setTimeout(runAiTurn, 480);
+    }
+
+    function enqueueAdjacentTargets(r, c) {
+      const dirs = [
+        { r: r - 1, c },
+        { r: r + 1, c },
+        { r, c: c - 1 },
+        { r, c: c + 1 }
+      ];
+      for (const d of dirs) {
+        if (d.r >= 0 && d.r < GRID_SIZE && d.c >= 0 && d.c < GRID_SIZE) {
+          if (!game.playerGrid[d.r][d.c].shot) {
+            const exists = game.aiTargets.some((t) => t.r === d.r && t.c === d.c);
+            if (!exists) game.aiTargets.push(d);
+          }
+        }
+      }
+    }
+
+    function runAiTurn() {
+      if (game.phase !== "aiTurn") return;
+
+      let target = null;
+      while (game.aiTargets.length > 0 && !target) {
+        const candidate = game.aiTargets.shift();
+        if (!game.playerGrid[candidate.r][candidate.c].shot) {
+          target = candidate;
+        }
+      }
+
+      if (!target) {
+        const openCells = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!game.playerGrid[r][c].shot) {
+              openCells.push({ r, c });
+            }
+          }
+        }
+        if (openCells.length === 0) return;
+        target = openCells[Math.floor(Math.random() * openCells.length)];
+      }
+
+      const cell = game.playerGrid[target.r][target.c];
+      cell.shot = cell.shipId ? "hit" : "miss";
+
+      if (cell.shipId) {
+        sfx.hit();
+        enqueueAdjacentTargets(target.r, target.c);
+        const sunkShip = checkShipSunk(game.playerGrid, game.playerFleet, cell.shipId);
+        if (sunkShip) {
+          sfx.sunk();
+          addLog(`🚨 Enemy sank your ${sunkShip.name} at ${coordName(target.r, target.c)}!`);
+        } else {
+          addLog(`⚠️ Enemy hit your ship at ${coordName(target.r, target.c)}!`);
+        }
       } else {
-        if (dy > 0 && r > 0) targetIdx = (r - 1) * size + c;
-        if (dy < 0 && r < size - 1) targetIdx = (r + 1) * size + c;
+        addLog(`Enemy fired at ${coordName(target.r, target.c)} and missed.`);
       }
 
-      if (targetIdx !== -1) slideTileAtIndex(targetIdx, true);
+      if (allShipsSunk(game.playerFleet)) {
+        endGame(false);
+        return;
+      }
+
+      game.phase = "playerTurn";
+      renderAll();
+    }
+
+    function endGame(playerWon) {
+      game.phase = "over";
+      game.activeWeapon = null;
+      renderAll();
+
+      const modal = document.getElementById("endModal");
+      const title = document.getElementById("endTitle");
+      const summary = document.getElementById("endSummary");
+      const acc = game.shotsFired > 0 ? Math.round((game.shotsHit / game.shotsFired) * 100) : 0;
+
+      if (playerWon) {
+        game.score += 500;
+        sfx.win();
+        title.textContent = "🏆 Victory!";
+        summary.textContent = `You cleared enemy waters with a final score of ${game.score} pts and ${acc}% accuracy across ${game.shotsFired} shots.`;
+      } else {
+        sfx.lose();
+        title.textContent = "💀 Fleet Lost";
+        summary.textContent = `The enemy sank your fleet. Final score: ${game.score} pts (${acc}% accuracy).`;
+      }
+      modal.classList.add("open");
+    }
+
+    function handlePlayerCellClick(r, c) {
+      if (game.phase !== "deploy") return;
+      const ship = game.playerFleet.find((s) => s.id === game.deployShipId);
+      if (!ship) return;
+
+      if (canPlaceShip(game.playerGrid, ship.size, r, c, game.deployHorizontal)) {
+        placeShipOnGrid(game.playerGrid, ship, r, c, game.deployHorizontal);
+        const nextUnplaced = game.playerFleet.find((s) => !s.placed);
+        if (nextUnplaced) game.deployShipId = nextUnplaced.id;
+        renderAll();
+      }
+    }
+
+    function clearPreviews() {
+      document.querySelectorAll(".cell").forEach((el) => {
+        el.classList.remove("preview-valid", "preview-invalid", "preview-radar", "preview-airstrike");
+      });
+    }
+
+    function showPlayerHoverPreview(r, c) {
+      clearPreviews();
+      if (game.phase !== "deploy") return;
+      const ship = game.playerFleet.find((s) => s.id === game.deployShipId);
+      if (!ship) return;
+
+      const valid = canPlaceShip(game.playerGrid, ship.size, r, c, game.deployHorizontal);
+      for (let i = 0; i < ship.size; i++) {
+        const rr = game.deployHorizontal ? r : r + i;
+        const cc = game.deployHorizontal ? c + i : c;
+        if (rr >= 0 && rr < GRID_SIZE && cc >= 0 && cc < GRID_SIZE) {
+          const el = document.querySelector(`#playerGrid .cell[data-r="${rr}"][data-c="${cc}"]`);
+          if (el) el.classList.add(valid ? "preview-valid" : "preview-invalid");
+        }
+      }
+    }
+
+    function showEnemyHoverPreview(r, c) {
+      clearPreviews();
+      if (game.phase !== "playerTurn" || !game.activeWeapon) return;
+
+      if (game.activeWeapon === "radar") {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const rr = r + dr;
+            const cc = c + dc;
+            if (rr >= 0 && rr < GRID_SIZE && cc >= 0 && cc < GRID_SIZE) {
+              const el = document.querySelector(`#enemyGrid .cell[data-r="${rr}"][data-c="${cc}"]`);
+              if (el) el.classList.add("preview-radar");
+            }
+          }
+        }
+      } else if (game.activeWeapon === "airstrike") {
+        if (game.airstrikeAxis === "row") {
+          for (let cc = 0; cc < GRID_SIZE; cc++) {
+            const el = document.querySelector(`#enemyGrid .cell[data-r="${r}"][data-c="${cc}"]`);
+            if (el) el.classList.add("preview-airstrike");
+          }
+        } else {
+          for (let rr = 0; rr < GRID_SIZE; rr++) {
+            const el = document.querySelector(`#enemyGrid .cell[data-r="${rr}"][data-c="${c}"]`);
+            if (el) el.classList.add("preview-airstrike");
+          }
+        }
+      }
+    }
+
+    function buildGridDOM(containerId, isEnemy) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      const corner = document.createElement("div");
+      corner.className = "coord-label";
+      container.appendChild(corner);
+
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const lbl = document.createElement("div");
+        lbl.className = "coord-label";
+        lbl.textContent = COLS[c];
+        container.appendChild(lbl);
+      }
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        const rowLbl = document.createElement("div");
+        rowLbl.className = "coord-label";
+        rowLbl.textContent = r + 1;
+        container.appendChild(rowLbl);
+
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cellEl = document.createElement("div");
+          cellEl.className = "cell";
+          cellEl.dataset.r = r;
+          cellEl.dataset.c = c;
+
+          if (isEnemy) {
+            cellEl.addEventListener("click", () => handleEnemyCellClick(r, c));
+            cellEl.addEventListener("mouseenter", () => showEnemyHoverPreview(r, c));
+            cellEl.addEventListener("mouseleave", clearPreviews);
+          } else {
+            cellEl.addEventListener("click", () => handlePlayerCellClick(r, c));
+            cellEl.addEventListener("mouseenter", () => showPlayerHoverPreview(r, c));
+            cellEl.addEventListener("mouseleave", clearPreviews);
+          }
+
+          container.appendChild(cellEl);
+        }
+      }
+    }
+
+    function renderGridCells(containerId, grid, fleet, revealShips) {
+      const container = document.getElementById(containerId);
+      const sunkIds = new Set(fleet.filter((s) => s.sunk).map((s) => s.id));
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cellData = grid[r][c];
+          const el = container.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+          if (!el) continue;
+
+          el.className = "cell";
+          if (revealShips && cellData.shipId) {
+            el.classList.add("has-ship");
+          }
+          if (cellData.scanned) {
+            el.classList.add("scanned");
+            if (cellData.shipId && !cellData.shot) {
+              el.classList.add("scanned-ship");
+            }
+          }
+          if (cellData.shot === "miss") {
+            el.classList.add("miss");
+          } else if (cellData.shot === "hit") {
+            el.classList.add(cellData.shipId && sunkIds.has(cellData.shipId) ? "sunk" : "hit");
+          }
+        }
+      }
+    }
+
+    function renderFleetPips(containerId, fleet) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = fleet
+        .map((s) => `<span class="pip ${s.sunk ? "sunk" : ""}" title="${s.name} (${s.size})">${s.code}</span>`)
+        .join("");
+    }
+
+    function renderAll() {
+      document.getElementById("scoreVal").textContent = game.score;
+      document.getElementById("streakVal").textContent = `${game.streak}x`;
+      const acc = game.shotsFired > 0 ? Math.round((game.shotsHit / game.shotsFired) * 100) : 0;
+      document.getElementById("accVal").textContent = `${acc}%`;
+
+      renderFleetPips("playerFleetPips", game.playerFleet);
+      renderFleetPips("enemyFleetPips", game.enemyFleet);
+      renderGridCells("playerGrid", game.playerGrid, game.playerFleet, true);
+      renderGridCells("enemyGrid", game.enemyGrid, game.enemyFleet, false);
+
+      const deployPanel = document.getElementById("deployPanel");
+      const statusText = document.getElementById("statusText");
+      const radarBtn = document.getElementById("radarBtn");
+      const airstrikeBtn = document.getElementById("airstrikeBtn");
+      const axisBtn = document.getElementById("axisBtn");
+
+      radarBtn.textContent = `📡 Radar Sweep (${game.radars})`;
+      airstrikeBtn.textContent = `✈️ Air Strike (${game.airstrikes})`;
+
+      const canUseWeapons = game.phase === "playerTurn";
+      radarBtn.disabled = !canUseWeapons || game.radars <= 0;
+      airstrikeBtn.disabled = !canUseWeapons || game.airstrikes <= 0;
+
+      radarBtn.classList.toggle("active-tool", game.activeWeapon === "radar");
+      airstrikeBtn.classList.toggle("active-tool", game.activeWeapon === "airstrike");
+      axisBtn.style.display = game.activeWeapon === "airstrike" ? "inline-block" : "none";
+      axisBtn.textContent = `Axis: ${game.airstrikeAxis === "row" ? "Row" : "Col"}`;
+
+      if (game.phase === "deploy") {
+        deployPanel.style.display = "flex";
+        const allPlaced = game.playerFleet.every((s) => s.placed);
+        document.getElementById("startBattleBtn").disabled = !allPlaced;
+        document.getElementById("rotateBtn").textContent = `↻ Rotate (${game.deployHorizontal ? "H" : "V"})`;
+        statusText.textContent = allPlaced
+          ? "All 5 ships deployed! Click Start Battle to engage."
+          : "Select a ship and click Your Fleet to place it (or click Randomize).";
+
+        const shipList = document.getElementById("shipSelectList");
+        shipList.innerHTML = game.playerFleet
+          .map((s) => {
+            const cls = [
+              "ship-pill",
+              s.id === game.deployShipId ? "selected" : "",
+              s.placed ? "placed" : ""
+            ].join(" ");
+            return `<span class="${cls}" data-ship-id="${s.id}">${s.name} (${s.size})</span>`;
+          })
+          .join("");
+
+        shipList.querySelectorAll(".ship-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            const clickedId = pill.dataset.shipId;
+            const targetShip = game.playerFleet.find((s) => s.id === clickedId);
+            if (targetShip && targetShip.placed) {
+              removeShipFromGrid(game.playerGrid, targetShip);
+            }
+            game.deployShipId = clickedId;
+            renderAll();
+          });
+        });
+      } else if (game.phase === "playerTurn") {
+        deployPanel.style.display = "none";
+        if (game.activeWeapon === "radar") {
+          statusText.textContent = "Click any square on Enemy Waters to scan a 3×3 area.";
+        } else if (game.activeWeapon === "airstrike") {
+          statusText.textContent = `Click Enemy Waters to launch an Air Strike across a ${game.airstrikeAxis.toUpperCase()}.`;
+        } else {
+          statusText.textContent = "Your turn: click a coordinate on Enemy Waters to fire.";
+        }
+      } else if (game.phase === "aiTurn") {
+        deployPanel.style.display = "none";
+        statusText.textContent = "Enemy incoming fire...";
+      } else {
+        deployPanel.style.display = "none";
+        statusText.textContent = "Battle complete.";
+      }
+    }
+
+    buildGridDOM("playerGrid", false);
+    buildGridDOM("enemyGrid", true);
+
+    document.getElementById("rotateBtn").addEventListener("click", () => {
+      game.deployHorizontal = !game.deployHorizontal;
+      renderAll();
     });
 
-    window.addEventListener("resize", renderBoard);
+    window.addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() === "r" && game?.phase === "deploy") {
+        game.deployHorizontal = !game.deployHorizontal;
+        renderAll();
+      }
+    });
 
-    newGame(4);
+    document.getElementById("randomFleetBtn").addEventListener("click", () => {
+      randomizeFleet(game.playerGrid, game.playerFleet);
+      renderAll();
+    });
+
+    document.getElementById("startBattleBtn").addEventListener("click", () => {
+      if (!game.playerFleet.every((s) => s.placed)) return;
+      game.phase = "playerTurn";
+      addLog("⚔️ Battle started! Land 3 hits in a row for a Radar Sweep, 5 hits for an Air Strike, or sink ships for +1 Air Strike.");
+      renderAll();
+    });
+
+    document.getElementById("radarBtn").addEventListener("click", () => {
+      if (game.phase !== "playerTurn" || game.radars <= 0) return;
+      game.activeWeapon = game.activeWeapon === "radar" ? null : "radar";
+      renderAll();
+    });
+
+    document.getElementById("airstrikeBtn").addEventListener("click", () => {
+      if (game.phase !== "playerTurn" || game.airstrikes <= 0) return;
+      game.activeWeapon = game.activeWeapon === "airstrike" ? null : "airstrike";
+      renderAll();
+    });
+
+    document.getElementById("axisBtn").addEventListener("click", () => {
+      game.airstrikeAxis = game.airstrikeAxis === "row" ? "col" : "row";
+      renderAll();
+    });
+
+    document.getElementById("soundBtn").addEventListener("click", (e) => {
+      const on = sfx.toggle();
+      e.target.textContent = on ? "🔊 SFX: On" : "🔇 SFX: Off";
+    });
+
+    document.getElementById("newGameBtn").addEventListener("click", initGame);
+    document.getElementById("playAgainBtn").addEventListener("click", initGame);
+
+    initGame();
   </script>
 </body>
 </html>
